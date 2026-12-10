@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluate } from '../src/lib/scoring.ts';
+const q=(id,correct=['A'],extra={})=>({id,type:'single',correct,answerStatus:'verified',status:'approved',marks:2,negative:0.5,...extra});
+test('positive and negative marking preserve negative totals',()=>{const r=evaluate([q('1'),q('2')],{'1':['B'],'2':['C']});assert.equal(r.score,-1);assert.equal(r.maxScore,4);assert.equal(r.incorrect,2);assert.equal(r.accuracy,0)});
+test('unanswered earns zero and avoids division by zero',()=>{const r=evaluate([q('1')],{});assert.equal(r.score,0);assert.equal(r.unanswered,1);assert.equal(r.accuracy,0);assert.equal(r.percentage,0)});
+test('multiple correct requires exact set, regardless of order',()=>{const r=evaluate([q('1',['A','C'],{type:'multiple'}),q('2',['A','C'],{type:'multiple'})],{'1':['C','A'],'2':['A']});assert.equal(r.correct,1);assert.equal(r.incorrect,1);assert.equal(r.score,1.5)});
+test('numerical tolerance accepts nearby answers',()=>{const r=evaluate([q('1',['2.5'],{type:'numerical'})],{'1':['2.50005']});assert.equal(r.correct,1)});
+test('excluded and unverified questions do not affect applicable maximum',()=>{const r=evaluate([q('1'),q('2',['A'],{answerStatus:'needs_review'}),q('3',['A'],{status:'excluded'})],{'1':['A'],'2':['A'],'3':['A']});assert.equal(r.score,2);assert.equal(r.maxScore,2);assert.equal(r.excluded,2)});
+test('zero applicable questions has safe percentage',()=>{const r=evaluate([q('1',['A'],{answerStatus:'missing'})],{});assert.equal(r.maxScore,0);assert.equal(r.percentage,0)});

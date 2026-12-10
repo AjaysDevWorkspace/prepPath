@@ -1,0 +1,18 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+.data/
+coverage/
+*.log
+.DS_Store
+
+# Local backups and database dumps: never commit these
+.backup-*/
+*.sql.bak
+backup_*.sql
+*.dump
+
+# Vercel
+.vercel
